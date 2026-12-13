@@ -9,8 +9,8 @@
 - [x] Implement `scripts/ingest.py` supporting nested book JSON (`Psalms.json` structure) and flat full-Bible JSON datasets.
 - [x] Implement the 4-verse sliding-window chunker (`window=4, step=2`) with chapter boundary enforcement and tail coverage.
 - [x] Implement the cross-reference parser (semicolon splitting, book alias map, single verses, same-chapter ranges, cross-chapter ranges, chapter-only caps).
-- [ ] Generate embeddings via API/Ollama and build `data/bible.db`.
-- [ ] Run sanity SQL checks confirming row counts, `vec_chunks` KNN queries, `verses_fts` searches, and `cross_refs` joins.
+- [x] Generate embeddings via API/Ollama and build `data/bible.db`.
+- [x] Run sanity SQL checks confirming row counts, `vec_chunks` KNN queries, `verses_fts` searches, and `cross_refs` joins.
 
 ## Phase 2: FastAPI + Jinja2 + HTMX Core Application
 - [ ] Create `app/config.py` using environment variables for API keys, model names, and `/data/bible.db` path.

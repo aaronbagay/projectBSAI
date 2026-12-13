@@ -614,7 +614,7 @@ def collect_cross_refs(
 # SQLite connection
 # ---------------------------------------------------------------------------
 
-SCHEMA_PATH = Path(__file__).with_name("schema.sql")
+SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schema.sql"
 
 
 def connect(db_path: str | Path, dim: int | None = None) -> sqlite3.Connection:
