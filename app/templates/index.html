@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Thematic Study — Bible Study PWA{% endblock %}
+
+{% block content %}
+<section class="search-panel" aria-labelledby="search-heading">
+  <h1 id="search-heading" class="page-title">Thematic Bible Study</h1>
+  <p class="page-subtitle">
+    Search themes, struggles, or questions to retrieve relevant passages, expand cross-references, and read a grounded summary.
+  </p>
+
+  <form
+    id="search-form"
+    class="search-form"
+    action="/search"
+    method="post"
+    hx-post="/search"
+    hx-target="#results-area"
+    hx-swap="innerHTML"
+    hx-indicator="#search-indicator"
+  >
+    <label for="theme-query" class="visually-hidden">Study theme or question</label>
+    <div class="search-row">
+      <input
+        id="theme-query"
+        name="query"
+        type="search"
+        class="search-input"
+        value="{{ query or '' }}"
+        placeholder="e.g., grief and comfort, self-control, anxiety and peace..."
+        autocomplete="off"
+        required
+      >
+      <button type="submit" class="btn btn-primary">Search Theme</button>
+    </div>
+
+    <div class="preset-chips" aria-label="Example study themes">
+      <span class="chips-label">Try:</span>
+      {% for sample in ["grief and comfort", "self-control", "anxiety and peace", "forgiveness", "humility"] %}
+      <button
+        type="button"
+        class="chip-btn"
+        data-preset="{{ sample }}"
+      >{{ sample }}</button>
+      {% endfor %}
+    </div>
+  </form>
+
+  <div id="search-indicator" class="htmx-indicator loading-banner" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Searching passages, expanding cross-references, and generating summary…</span>
+  </div>
+</section>
+
+<section id="results-area" class="results-area" aria-live="polite">
+  {% include "partials/results.html" %}
+</section>
+
+<aside id="saved-notes-drawer" class="study-notes-section" aria-labelledby="notes-heading">
+  <div class="section-header">
+    <h2 id="notes-heading" class="section-title">Local Study Notes</h2>
+    <span class="section-hint">Saved in your browser (IndexedDB)</span>
+  </div>
+  <div id="saved-notes-list" class="notes-list">
+    <p class="empty-note">Your bookmarked passages and study notes will appear here.</p>
+  </div>
+</aside>
+{% endblock %}
+
+{% block head_extra %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("theme-query");
+    const form = document.getElementById("search-form");
+    document.querySelectorAll(".chip-btn[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!input || !form) return;
+        input.value = btn.dataset.preset || "";
+        input.focus();
+        if (typeof form.requestSubmit === "function") {
+          form.requestSubmit();
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

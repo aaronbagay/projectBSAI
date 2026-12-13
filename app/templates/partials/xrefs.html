@@ -1,0 +1,31 @@
+<div class="xref-panel" role="region" aria-label="Cross-references for {{ source_ref or verse_id }}">
+    <div class="xref-panel-header">
+      <span class="xref-panel-title">
+        Cross-References{% if source_ref %} for {{ source_ref }}{% endif %}
+      </span>
+      <button
+        type="button"
+        class="btn-close"
+        onclick="this.closest('.xref-slot').innerHTML = ''"
+        aria-label="Close cross-references"
+      >
+        ✕
+      </button>
+    </div>
+  
+    {% if xrefs %}
+    <ul class="xref-list">
+      {% for item in xrefs %}
+      <li class="xref-item">
+        <div class="xref-item-top">
+          <span class="xref-ref">{{ item.reference }}</span>
+          <span class="xref-source">{{ item.source }}</span>
+        </div>
+        <p class="xref-quote">“{{ item.text }}”</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-note">No cross-references found for this verse in the current database.</p>
+    {% endif %}
+  </div>

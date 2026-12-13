@@ -1,0 +1,131 @@
+{% if error %}
+<div class="alert alert-error" role="alert">
+  <strong>Unable to complete search:</strong> {{ error }}
+</div>
+{% elif result %}
+<div class="results-header">
+  <div>
+    <h2 class="results-title">Study Synthesis: “{{ result.query }}”</h2>
+    <p class="results-meta">
+      {{ result.passages | length }} primary passage{{ '' if (result.passages | length) == 1 else 's' }}
+      · {{ result.xrefs | length }} cross-reference{{ '' if (result.xrefs | length) == 1 else 's' }}
+    </p>
+  </div>
+</div>
+
+{% if result.summary %}
+<article class="synthesis-card" aria-labelledby="synthesis-heading">
+  <div class="card-header">
+    <h3 id="synthesis-heading" class="card-title">Thematic Summary</h3>
+    {% if result.citations %}
+    {% set invalid_cites = result.citations | selectattr("valid", "equalto", false) | list %}
+    <span class="citation-badge {{ 'badge-warn' if invalid_cites else 'badge-ok' }}">
+      {% if invalid_cites %}
+      {{ invalid_cites | length }} unverified citation{{ '' if (invalid_cites | length) == 1 else 's' }}
+      {% else %}
+      {{ result.citations | length }} citation{{ '' if (result.citations | length) == 1 else 's' }} verified
+      {% endif %}
+    </span>
+    {% endif %}
+  </div>
+
+  <div class="synthesis-body">
+    {{ result.summary }}
+  </div>
+
+  {% if result.citations %}
+  <details class="citation-audit">
+    <summary>Citation check ({{ result.citations | length }})</summary>
+    <ul class="citation-list">
+      {% for cite in result.citations %}
+      <li class="citation-item {{ 'is-valid' if cite.valid else 'is-invalid' }}">
+        <code>{{ cite.raw }}</code>
+        <span>{{ 'Matched retrieved context' if cite.valid else 'Not found in retrieved passages' }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</article>
+{% endif %}
+
+<section class="passages-section" aria-labelledby="passages-heading">
+  <h3 id="passages-heading" class="section-title">Retrieved Passages</h3>
+
+  {% if result.passages %}
+  <div class="passage-grid">
+    {% for verse in result.passages %}
+    <article class="passage-card" data-verse-id="{{ verse.verse_id }}" data-reference="{{ verse.reference }}">
+      <div class="passage-top">
+        <div class="passage-ref-group">
+          <h4 class="passage-ref">{{ verse.reference }}</h4>
+          <span class="score-pill" title="Reciprocal Rank Fusion score">
+            score {{ "%.4f"|format(verse.score) }}
+          </span>
+        </div>
+
+        <div class="passage-actions">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            hx-get="/xrefs/{{ verse.verse_id }}?source_ref={{ verse.reference | urlencode }}"
+            hx-target="#xrefs-{{ verse.verse_id | replace(':', '_') }}"
+            hx-swap="innerHTML"
+            hx-indicator="#xref-ind-{{ verse.verse_id | replace(':', '_') }}"
+          >
+            Cross-References
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm bookmark-btn"
+            data-save-verse
+            data-verse-id="{{ verse.verse_id }}"
+            data-reference="{{ verse.reference }}"
+            data-text="{{ verse.text }}"
+          >
+            Save Note
+          </button>
+        </div>
+      </div>
+
+      <blockquote class="passage-text">“{{ verse.text }}”</blockquote>
+
+      <div
+        id="xref-ind-{{ verse.verse_id | replace(':', '_') }}"
+        class="htmx-indicator mini-loading"
+      >
+        Loading cross-references…
+      </div>
+      <div
+        id="xrefs-{{ verse.verse_id | replace(':', '_') }}"
+        class="xref-slot"
+      ></div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-note">No matching passages were returned for this query.</p>
+  {% endif %}
+</section>
+
+{% if result.xrefs %}
+<section class="expanded-xrefs-section" aria-labelledby="expanded-xrefs-heading">
+  <h3 id="expanded-xrefs-heading" class="section-title">Included 1-Hop Cross-References</h3>
+  <ul class="xref-summary-list">
+    {% for xref in result.xrefs %}
+    <li class="xref-summary-item">
+      <div class="xref-meta">
+        <strong>{{ xref.reference }}</strong>
+        <span class="xref-origin">from {{ xref.source_reference }} ({{ xref.source }})</span>
+      </div>
+      <p class="xref-text">“{{ xref.text }}”</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% else %}
+<div class="welcome-card">
+  <p>Enter a theme or pick a starter topic above to retrieve passages and generate a study overview.</p>
+</div>
+{% endif %}
