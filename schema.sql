@@ -1,6 +1,8 @@
 -- Schema for bible.db. ingestion.connect() replaces {dim} with the embedding dimension,
 -- so this file is not runnable as-is in the sqlite3 CLI.
 
+-- WAL speeds up the build only; build_database() switches the finished file back to DELETE
+-- so a read-only app can open it from a folder it cannot write to.
 PRAGMA journal_mode = WAL;
 PRAGMA synchronous = NORMAL;
 PRAGMA foreign_keys = ON;

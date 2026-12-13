@@ -614,7 +614,7 @@ def collect_cross_refs(
 # SQLite connection
 # ---------------------------------------------------------------------------
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schema.sql"
+SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
 def connect(db_path: str | Path, dim: int | None = None) -> sqlite3.Connection:
@@ -950,6 +950,9 @@ def build_database(
         _write_database(conn, cfg, verses, chunks, blobs, edges, meta)
         counts = sanity_check(conn)
         conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        # WAL helped the build, but the shipped file must open read-only from a folder the app's
+        # user cannot write to: a WAL database needs a -shm file next to it, a DELETE-mode one doesn't.
+        conn.execute("PRAGMA journal_mode = DELETE")
     except BaseException:
         conn.close()
         for stale in leftovers:
