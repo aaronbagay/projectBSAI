@@ -4,11 +4,11 @@
 ---
 
 ## Phase 1: Offline Ingestion & SQLite Database Build
-- [ ] Create project directory structure (`app/`, `scripts/`, `data/`).
-- [ ] Write `schema.sql` defining `verses`, `passage_chunks`, `vec_chunks` (`sqlite-vec`), `verses_fts` (`FTS5`), and `cross_refs`.
-- [ ] Implement `scripts/ingest.py` supporting nested book JSON (`Psalms.json` structure) and flat full-Bible JSON datasets.
-- [ ] Implement the 4-verse sliding-window chunker (`window=4, step=2`) with chapter boundary enforcement and tail coverage.
-- [ ] Implement the cross-reference parser (semicolon splitting, book alias map, single verses, same-chapter ranges, cross-chapter ranges, chapter-only caps).
+- [x] Create project directory structure (`app/`, `scripts/`, `data/`).
+- [x] Write `schema.sql` defining `verses`, `passage_chunks`, `vec_chunks` (`sqlite-vec`), `verses_fts` (`FTS5`), and `cross_refs`.
+- [x] Implement `scripts/ingest.py` supporting nested book JSON (`Psalms.json` structure) and flat full-Bible JSON datasets.
+- [x] Implement the 4-verse sliding-window chunker (`window=4, step=2`) with chapter boundary enforcement and tail coverage.
+- [x] Implement the cross-reference parser (semicolon splitting, book alias map, single verses, same-chapter ranges, cross-chapter ranges, chapter-only caps).
 - [ ] Generate embeddings via API/Ollama and build `data/bible.db`.
 - [ ] Run sanity SQL checks confirming row counts, `vec_chunks` KNN queries, `verses_fts` searches, and `cross_refs` joins.
 
